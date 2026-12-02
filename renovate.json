@@ -4,6 +4,7 @@
   "dependencyDashboard": {"enabled": true},
   "schedule": ["at any time"],
   "prConcurrentLimit": 2,
+  "prHourlyLimit": 6,
   "prHeader": "<!-- renovate-automerge={{#if automerge}}true{{else}}false{{/if}} -->",
   "packageRules": [
     {"matchPackageNames": ["packaging"], "allowedVersions": "<=26.4"},
