@@ -12,7 +12,7 @@ jobs:
       pull-requests: write
       contents: write
     steps:
-      - name: Review the tested packaging update
+      - name: Check Renovate’s auto-merge decision
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -32,10 +32,23 @@ jobs:
           fi
           number=$(jq -r '.[0].number' <<< "$eligible")
           id=$(jq -r '.[0].node_id' <<< "$eligible")
-          base=$(jq -r '.[0].base.sha' <<< "$eligible")
-          files=$(gh api "repos/$REPO/compare/$base...$HEAD_SHA" --jq .files)
-          jq -e 'length == 1 and .[0].filename == "requirements.txt" and
-            .[0].status == "modified" and .[0].patch == "@@ -1 +1 @@\n-packaging==26.3\n+packaging==26.4"' <<< "$files"
+          details=$(gh api graphql -f id="$id" -f query='
+            query($id: ID!) { node(id: $id) { ... on PullRequest {
+              body editor { login } headRefOid commits(first: 1) {
+                totalCount nodes { commit { signature { isValid } committer { user { login } } } }
+              }
+            } } }' --jq .data.node)
+          if ! jq -e --arg sha "$HEAD_SHA" '
+            .headRefOid == $sha and
+            (.editor == null or .editor.login == "renovate-bot") and
+            (.body | split("\n")[0] | rtrimstr("\r")) == "<!-- renovate-automerge=true -->" and
+            .commits.totalCount == 1 and
+            .commits.nodes[0].commit.signature.isValid and
+            .commits.nodes[0].commit.committer.user.login == "renovate-bot"
+          ' <<< "$details" >/dev/null; then
+            echo "Leaving this update for manual review."
+            exit 0
+          fi
           gh api graphql -f id="$id" -f sha="$HEAD_SHA" -f query='
             mutation($id: ID!, $sha: GitObjectID!) {
               enablePullRequestAutoMerge(input: {pullRequestId: $id, expectedHeadOid: $sha, mergeMethod: SQUASH}) {
@@ -43,4 +56,4 @@ jobs:
               }
             }'
           gh api "repos/$REPO/pulls/$number/reviews" -f event=APPROVE -f commit_id="$HEAD_SHA" \
-            -f body="Dependency CI passed for the allowed packaging update at $HEAD_SHA."
+            -f body="Dependency CI passed for the Renovate update at $HEAD_SHA."

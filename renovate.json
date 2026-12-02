@@ -2,10 +2,12 @@
   "mode": "full",
   "enabledManagers": ["pip_requirements"],
   "dependencyDashboard": {"enabled": true},
-  "rebaseWhen": "behind-base-branch",
   "schedule": ["at any time"],
-  "prConcurrentLimit": 1,
+  "prConcurrentLimit": 2,
+  "prHeader": "<!-- renovate-automerge={{#if automerge}}true{{else}}false{{/if}} -->",
   "packageRules": [
-    {"matchPackageNames": ["packaging"], "allowedVersions": "<=26.4"}
+    {"matchPackageNames": ["packaging"], "allowedVersions": "<=26.4"},
+    {"matchPackageNames": ["idna"], "allowedVersions": "<=3.11", "automerge": true},
+    {"matchPackageNames": ["six"], "allowedVersions": "<=1.17.0", "automerge": false}
   ]
 }

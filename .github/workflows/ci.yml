@@ -14,6 +14,10 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install --disable-pip-version-check -r requirements.txt
           .venv/bin/python - <<'PY'
+          import idna
+          import six
+          assert idna.encode("bücher.example") == b"xn--bcher-kva.example"
+          assert six.ensure_binary("abc") == b"abc"
           from packaging.version import Version
           assert Version("2.0rc1") < Version("2.0") < Version("2.0.post1")
           PY
