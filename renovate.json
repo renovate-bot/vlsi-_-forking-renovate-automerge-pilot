@@ -1,7 +1,7 @@
 {
   "mode": "full",
   "enabledManagers": ["pip_requirements"],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {"enabled": true},
   "rebaseWhen": "behind-base-branch",
   "schedule": ["at any time"],
   "prConcurrentLimit": 1,
