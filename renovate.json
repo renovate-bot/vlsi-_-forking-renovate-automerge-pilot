@@ -5,7 +5,8 @@
   "schedule": ["at any time"],
   "prConcurrentLimit": 2,
   "prHourlyLimit": 6,
-  "prHeader": "<!-- renovate-automerge={{#if automerge}}true{{else}}false{{/if}} -->",
+  "rebaseWhen": "behind-base-branch",
+  "prBodyTemplate": "<!-- renovate-config -->{{{configDescription}}}<!-- end-renovate-config -->\n\n{{{header}}}{{{table}}}{{{warnings}}}{{{notes}}}{{{changelogs}}}{{{controls}}}{{{footer}}}",
   "packageRules": [
     {"matchPackageNames": ["packaging"], "allowedVersions": "<=26.4"},
     {"matchPackageNames": ["idna"], "allowedVersions": "<=3.11", "automerge": true},

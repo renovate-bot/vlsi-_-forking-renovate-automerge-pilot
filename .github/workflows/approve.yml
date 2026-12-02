@@ -41,7 +41,10 @@ jobs:
           if ! jq -e --arg sha "$HEAD_SHA" '
             .headRefOid == $sha and
             (.editor == null or .editor.login == "renovate-bot") and
-            (.body | split("\n")[0] | rtrimstr("\r")) == "<!-- renovate-automerge=true -->" and
+            (.body | startswith("<!-- renovate-config -->") and
+              (split("<!-- end-renovate-config -->") | length == 2 and
+                (.[0] | split("\n") | map(rtrimstr("\r") | select(startswith("🚦 **Automerge**:"))) ==
+                  ["🚦 **Automerge**: Enabled."]))) and
             .commits.totalCount == 1 and
             .commits.nodes[0].commit.signature.isValid and
             .commits.nodes[0].commit.committer.user.login == "renovate-bot"
