@@ -6,6 +6,6 @@
   "schedule": ["at any time"],
   "prConcurrentLimit": 1,
   "packageRules": [
-    {"matchPackageNames": ["packaging"], "allowedVersions": "<25"}
+    {"matchPackageNames": ["packaging"], "allowedVersions": "<=26.4"}
   ]
 }

@@ -35,7 +35,7 @@ jobs:
           base=$(jq -r '.[0].base.sha' <<< "$eligible")
           files=$(gh api "repos/$REPO/compare/$base...$HEAD_SHA" --jq .files)
           jq -e 'length == 1 and .[0].filename == "requirements.txt" and
-            .[0].status == "modified" and .[0].patch == "@@ -1 +1 @@\n-packaging==24.0\n+packaging==24.2"' <<< "$files"
+            .[0].status == "modified" and .[0].patch == "@@ -1 +1 @@\n-packaging==26.3\n+packaging==26.4"' <<< "$files"
           gh api graphql -f id="$id" -f sha="$HEAD_SHA" -f query='
             mutation($id: ID!, $sha: GitObjectID!) {
               enablePullRequestAutoMerge(input: {pullRequestId: $id, expectedHeadOid: $sha, mergeMethod: SQUASH}) {
