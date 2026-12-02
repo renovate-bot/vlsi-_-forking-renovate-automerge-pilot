@@ -24,7 +24,7 @@ jobs:
           prs=$(gh api --paginate "repos/$REPO/pulls?state=open&base=main" --slurp)
           eligible=$(jq --arg sha "$HEAD_SHA" --argjson fork "$FORK_ID" '
             [ .[][] | select(.head.sha == $sha and .head.repo.id == $fork and
-                .user.id == 34481203 and .head.repo.owner.id == 114326235 and .draft == false) ]
+                .user.id == 25180681 and .head.repo.id == 1480348999 and .draft == false) ]
           ' <<< "$prs")
           if [[ $(jq length <<< "$eligible") != 1 ]]; then
             echo "No eligible Forking Renovate PR at this commit."
@@ -32,8 +32,9 @@ jobs:
           fi
           number=$(jq -r '.[0].number' <<< "$eligible")
           id=$(jq -r '.[0].node_id' <<< "$eligible")
-          files=$(gh api --paginate "repos/$REPO/pulls/$number/files" --slurp)
-          jq -e 'add | length == 1 and .[0].filename == "requirements.txt" and
+          base=$(jq -r '.[0].base.sha' <<< "$eligible")
+          files=$(gh api "repos/$REPO/compare/$base...$HEAD_SHA" --jq .files)
+          jq -e 'length == 1 and .[0].filename == "requirements.txt" and
             .[0].status == "modified" and .[0].patch == "@@ -1 +1 @@\n-packaging==24.0\n+packaging==24.2"' <<< "$files"
           gh api graphql -f id="$id" -f sha="$HEAD_SHA" -f query='
             mutation($id: ID!, $sha: GitObjectID!) {

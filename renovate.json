@@ -1,6 +1,7 @@
 {
   "enabledManagers": ["pip_requirements"],
-  "dependencyDashboard": false,
+  "dependencyDashboard": true,
+  "rebaseWhen": "behind-base-branch",
   "schedule": ["at any time"],
   "prConcurrentLimit": 1,
   "packageRules": [
