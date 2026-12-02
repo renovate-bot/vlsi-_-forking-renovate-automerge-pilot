@@ -1,4 +1,5 @@
 {
+  "mode": "full",
   "enabledManagers": ["pip_requirements"],
   "dependencyDashboard": true,
   "rebaseWhen": "behind-base-branch",
