@@ -1,0 +1,45 @@
+name: Review Forking Renovate update
+on:
+  workflow_run:
+    workflows: [Dependency CI]
+    types: [completed]
+permissions: {}
+jobs:
+  review:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: write
+    steps:
+      - name: Review the tested packaging update
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          FORK_ID: ${{ github.event.workflow_run.head_repository.id }}
+        run: |
+          set -euo pipefail
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          prs=$(gh api --paginate "repos/$REPO/pulls?state=open&base=main" --slurp)
+          eligible=$(jq --arg sha "$HEAD_SHA" --argjson fork "$FORK_ID" '
+            [ .[][] | select(.head.sha == $sha and .head.repo.id == $fork and
+                .user.id == 34481203 and .head.repo.owner.id == 114326235 and .draft == false) ]
+          ' <<< "$prs")
+          if [[ $(jq length <<< "$eligible") != 1 ]]; then
+            echo "No eligible Forking Renovate PR at this commit."
+            exit 0
+          fi
+          number=$(jq -r '.[0].number' <<< "$eligible")
+          id=$(jq -r '.[0].node_id' <<< "$eligible")
+          files=$(gh api --paginate "repos/$REPO/pulls/$number/files" --slurp)
+          jq -e 'add | length == 1 and .[0].filename == "requirements.txt" and
+            .[0].status == "modified" and .[0].patch == "@@ -1 +1 @@\n-packaging==24.0\n+packaging==24.2"' <<< "$files"
+          gh api graphql -f id="$id" -f sha="$HEAD_SHA" -f query='
+            mutation($id: ID!, $sha: GitObjectID!) {
+              enablePullRequestAutoMerge(input: {pullRequestId: $id, expectedHeadOid: $sha, mergeMethod: SQUASH}) {
+                pullRequest { number }
+              }
+            }'
+          gh api "repos/$REPO/pulls/$number/reviews" -f event=APPROVE -f commit_id="$HEAD_SHA" \
+            -f body="Dependency CI passed for the allowed packaging update at $HEAD_SHA."

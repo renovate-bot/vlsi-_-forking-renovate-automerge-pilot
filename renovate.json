@@ -1,0 +1,9 @@
+{
+  "enabledManagers": ["pip_requirements"],
+  "dependencyDashboard": false,
+  "schedule": ["at any time"],
+  "prConcurrentLimit": 1,
+  "packageRules": [
+    {"matchPackageNames": ["packaging"], "allowedVersions": "<25"}
+  ]
+}

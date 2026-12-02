@@ -1,0 +1,19 @@
+name: Dependency CI
+on: [pull_request, push, merge_group]
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Test version parsing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -r requirements.txt
+          .venv/bin/python - <<'PY'
+          from packaging.version import Version
+          assert Version("2.0rc1") < Version("2.0") < Version("2.0.post1")
+          PY
